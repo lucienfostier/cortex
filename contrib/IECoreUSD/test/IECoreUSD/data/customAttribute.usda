@@ -3,7 +3,9 @@
 def Sphere "sphere"
 {
 	custom string customNotNamespaced = "red"
-	custom string customNamespaced:test = "green"
+	custom string primvars:customNamespaced:test = "green" (
+		IECORE_USD_CORTEX_ATTRIBUTE = true
+	)
 	string notNamespaced = "blue"
 	string namespaced:test = "purple"
 	double radius = 10
