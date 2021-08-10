@@ -47,6 +47,7 @@ using namespace pxr;
 
 namespace
 {
+static const pxr::TfToken g_cortexAttributeMetadataToken( "IECOREUSD_ATTRIBUTE" );
 static const IECore::InternedString g_internalRootName( "__IECOREUSD_ROOT" );
 static const pxr::TfToken g_internalRootNameToken( "__IECOREUSD_ROOT" );
 static const IECore::InternedString g_hyphen( "-" );
@@ -61,6 +62,11 @@ static const regex_filter g_filterClosingParenthesisFromInternal( boost::regex( 
 static const regex_filter g_filterHyphenToInternal( boost::regex( g_hyphen.value() ), g_hyphenSubstitute.value() );
 static const regex_filter g_filterOpeningParenthesisToInternal( boost::regex( "\\(" ), g_openingParenthesisSub.value() );
 static const regex_filter g_filterClosingParenthesisToInternal( boost::regex( "\\)" ), g_closingParenthesisSub.value() );
+}
+
+pxr::TfToken IECoreUSD::SceneCacheDataAlgo::cortexAttributeMetadataToken()
+{
+	return g_cortexAttributeMetadataToken;
 }
 
 IECore::InternedString IECoreUSD::SceneCacheDataAlgo::internalRootName()

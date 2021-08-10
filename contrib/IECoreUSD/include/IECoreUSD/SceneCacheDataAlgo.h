@@ -55,6 +55,7 @@ namespace SceneCacheDataAlgo
 
 IECOREUSD_API pxr::TfToken internalRootNameToken();
 IECOREUSD_API IECore::InternedString internalRootName();
+IECOREUSD_API pxr::TfToken cortexAttributeMetadataToken();
 IECOREUSD_API IECoreScene::SceneInterface::Path fromInternalPath( const IECoreScene::SceneInterface::Path& scenePath );
 IECOREUSD_API IECoreScene::SceneInterface::Path toInternalPath( const IECoreScene::SceneInterface::Path& scenePath );
 IECOREUSD_API std::string fromInternalName( const IECore::InternedString& name );
