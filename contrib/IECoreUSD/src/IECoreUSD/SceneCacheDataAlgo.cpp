@@ -34,6 +34,7 @@
 
 #include "IECoreUSD/SceneCacheDataAlgo.h"
 
+#include "boost/algorithm/string/erase.hpp"
 #include "boost/algorithm/string/replace.hpp"
 #include <boost/iostreams/filter/regex.hpp>
 #include <boost/iostreams/filtering_stream.hpp>
@@ -62,19 +63,23 @@ static const regex_filter g_filterClosingParenthesisFromInternal( boost::regex( 
 static const regex_filter g_filterHyphenToInternal( boost::regex( g_hyphen.value() ), g_hyphenSubstitute.value() );
 static const regex_filter g_filterOpeningParenthesisToInternal( boost::regex( "\\(" ), g_openingParenthesisSub.value() );
 static const regex_filter g_filterClosingParenthesisToInternal( boost::regex( "\\)" ), g_closingParenthesisSub.value() );
+static const std::string g_primVarPrefix = "primvars:";
+static const std::string g_userPrefix = "user:";
+static const std::string g_aiScope = "ai:";
+static const std::string g_arnoldScope = "primvars:arnold:";
 }
 
-pxr::TfToken IECoreUSD::SceneCacheDataAlgo::cortexAttributeMetadataToken()
+const pxr::TfToken IECoreUSD::SceneCacheDataAlgo::cortexAttributeMetadataToken()
 {
 	return g_cortexAttributeMetadataToken;
 }
 
-IECore::InternedString IECoreUSD::SceneCacheDataAlgo::internalRootName()
+const IECore::InternedString IECoreUSD::SceneCacheDataAlgo::internalRootName()
 {
 	return g_internalRootName;
 }
 
-pxr::TfToken IECoreUSD::SceneCacheDataAlgo::internalRootNameToken()
+const pxr::TfToken IECoreUSD::SceneCacheDataAlgo::internalRootNameToken()
 {
 	return g_internalRootNameToken;
 }
@@ -142,4 +147,29 @@ std::string IECoreUSD::SceneCacheDataAlgo::toInternalName( const IECore::Interne
 	out.flush();
 
 	return result;
+}
+
+std::string IECoreUSD::SceneCacheDataAlgo::toPrimVarName( const std::string& name )
+{
+	auto primVarName =  name;
+
+	boost::replace_first( primVarName, g_aiScope, g_arnoldScope );
+	boost::replace_first( primVarName, g_userPrefix, g_primVarPrefix );
+
+	return primVarName;
+}
+
+std::string IECoreUSD::SceneCacheDataAlgo::fromPrimVarName( const std::string& name )
+{
+	auto attributeName = name;
+
+	boost::replace_first( attributeName, g_arnoldScope, g_aiScope );
+	boost::replace_first( attributeName, g_primVarPrefix, g_userPrefix );
+
+	return attributeName;
+}
+
+const IECore::InternedString IECoreUSD::SceneCacheDataAlgo::primVarPrefix()
+{
+	return g_primVarPrefix;
 }

@@ -53,13 +53,16 @@ namespace IECoreUSD
 namespace SceneCacheDataAlgo
 {
 
-IECOREUSD_API pxr::TfToken internalRootNameToken();
-IECOREUSD_API IECore::InternedString internalRootName();
-IECOREUSD_API pxr::TfToken cortexAttributeMetadataToken();
+IECOREUSD_API const pxr::TfToken internalRootNameToken();
+IECOREUSD_API const IECore::InternedString internalRootName();
+IECOREUSD_API const pxr::TfToken cortexAttributeMetadataToken();
 IECOREUSD_API IECoreScene::SceneInterface::Path fromInternalPath( const IECoreScene::SceneInterface::Path& scenePath );
 IECOREUSD_API IECoreScene::SceneInterface::Path toInternalPath( const IECoreScene::SceneInterface::Path& scenePath );
 IECOREUSD_API std::string fromInternalName( const IECore::InternedString& name );
 IECOREUSD_API std::string toInternalName( const IECore::InternedString& name );
+IECOREUSD_API std::string toPrimVarName( const std::string& name );
+IECOREUSD_API std::string fromPrimVarName( const std::string& name );
+IECOREUSD_API const IECore::InternedString primVarPrefix();
 
 } // namespace SceneCacheDataAlgo
 
