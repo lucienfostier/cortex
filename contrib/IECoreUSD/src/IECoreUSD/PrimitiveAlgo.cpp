@@ -36,6 +36,8 @@
 
 #include "IECoreUSD/DataAlgo.h"
 
+#include "IECoreUSD/SceneCacheDataAlgo.h"
+
 #include "IECore/DataAlgo.h"
 #include "IECore/MessageHandler.h"
 
@@ -430,6 +432,15 @@ void IECoreUSD::PrimitiveAlgo::readPrimitiveVariables( const pxr::UsdGeomPrimvar
 		if( primVar.GetNamespace() == "primvars:skel" )
 		{
 			continue;
+		}
+
+		pxr::VtValue value;
+		if ( primVar.GetAttr().GetMetadata( SceneCacheDataAlgo::cortexAttributeMetadataToken(), &value ) )
+		{
+			if ( value.Get<bool>() )
+			{
+				continue;
+			}
 		}
 
 		bool constantAcceptsArray = true;
