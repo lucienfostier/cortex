@@ -36,6 +36,7 @@
 
 #include "IECoreUSD/DataAlgo.h"
 #include "IECoreUSD/ObjectAlgo.h"
+#include "IECoreUSD/SceneCacheDataAlgo.h"
 
 #include "IECore/MessageHandler.h"
 #include "IECore/SimpleTypedData.h"
@@ -53,6 +54,7 @@ IECORE_PUSH_DEFAULT_VISIBILITY
 #include "pxr/usd/usdGeom/camera.h"
 #include "pxr/usd/usdGeom/metrics.h"
 #include "pxr/usd/usdGeom/pointInstancer.h"
+#include "pxr/usd/usdGeom/primvar.h"
 #include "pxr/usd/usdGeom/tokens.h"
 #include "pxr/usd/usdGeom/xform.h"
 IECORE_POP_DEFAULT_VISIBILITY
@@ -160,23 +162,24 @@ bool isSceneChild( const pxr::UsdPrim &prim )
 	;
 }
 
-bool isCustomAttribute( const pxr::UsdAttribute &attribute )
+bool isCortexAttribute( const pxr::UsdAttribute &attribute )
 {
-	if( attribute.GetName().GetString().find( ':' ) == std::string::npos )
+	if( attribute.GetName().GetString().find( SceneCacheDataAlgo::primVarPrefix() ) != std::string::npos )
 	{
-		// Cortex/Gaffer treat non-namespaced attributes as standard attributes
-		// that should be supported by all renderers. We assume that any such
-		// attributes will have a custom mapping to USD, and avoid loading
-		// anything else as it would lead to lots of warnings for unsupported
-		// attributes at render time.
-		return false;
+		if ( auto primVar = pxr::UsdGeomPrimvar( attribute ) )
+		{
+			pxr::VtValue value;
+			if ( attribute.GetMetadata( SceneCacheDataAlgo::cortexAttributeMetadataToken(), &value ) )
+			{
+				if ( value.Get<bool>() )
+				{
+					return true;
+				}
+			}
+		}
 	}
 
-	// _Everything_ in USD is represented an attribute, but we're only
-	// interested in loading things that make sense as inheritable attributes in
-	// the sense that Cortex/Gaffer defines them. Loading only custom USD
-	// attributes is a reasonable heuristic.
-	return attribute.IsCustom();
+	return false;
 }
 
 void writeSetInternal( const pxr::UsdPrim &prim, const pxr::TfToken &name, const IECore::PathMatcher &set )
@@ -658,9 +661,9 @@ bool USDScene::hasAttribute( const SceneInterface::Name &name ) const
 		pxr::TfToken kind;
 		return model.GetKind( &kind );
 	}
-	else if( pxr::UsdAttribute attribute = m_location->prim.GetAttribute( pxr::TfToken( name.string() ) ) )
+	else if( pxr::UsdAttribute attribute = m_location->prim.GetAttribute( pxr::TfToken( SceneCacheDataAlgo::toPrimVarName( name.string() ) ) ) )
 	{
-		return isCustomAttribute( attribute );
+		return isCortexAttribute( attribute );
 	}
 	else
 	{
@@ -696,9 +699,9 @@ void USDScene::attributeNames( SceneInterface::NameList &attrs ) const
 	std::vector<pxr::UsdAttribute> attributes = m_location->prim.GetAuthoredAttributes();
 	for( const auto &attribute : attributes )
 	{
-		if( isCustomAttribute( attribute ) )
+		if( isCortexAttribute( attribute ) )
 		{
-			attrs.push_back( attribute.GetName().GetString() );
+			attrs.push_back( SceneCacheDataAlgo::fromPrimVarName( attribute.GetName().GetString() ) );
 		}
 	}
 
@@ -753,9 +756,9 @@ ConstObjectPtr USDScene::readAttribute( const SceneInterface::Name &name, double
 		}
 		return new StringData( kind.GetString() );
 	}
-	else if( pxr::UsdAttribute attribute = m_location->prim.GetAttribute( pxr::TfToken( name.string() ) ) )
+	else if( pxr::UsdAttribute attribute = m_location->prim.GetAttribute( pxr::TfToken( SceneCacheDataAlgo::toPrimVarName( name.string() ) ) ) )
 	{
-		if( isCustomAttribute( attribute ) )
+		if( isCortexAttribute( attribute ) )
 		{
 			return DataAlgo::fromUSD( attribute, m_root->getTime( time ) );
 		}
@@ -804,9 +807,11 @@ void USDScene::writeAttribute( const SceneInterface::Name &name, const Object *a
 		if( const Data *data = runTimeCast<const Data>( attribute ) )
 		{
 			pxr::UsdAttribute attribute = m_location->prim.CreateAttribute(
-				pxr::TfToken( name.string() ),
-				DataAlgo::valueTypeName( data )
+				pxr::TfToken( pxr::TfToken( SceneCacheDataAlgo::toPrimVarName( name.string() ) ) ),
+				DataAlgo::valueTypeName( data ),
+				/*custom=*/true
 			);
+			attribute.SetMetadata( SceneCacheDataAlgo::cortexAttributeMetadataToken(), true );
 			attribute.Set( DataAlgo::toUSD( data ), time );
 		}
 	}
