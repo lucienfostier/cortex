@@ -16,6 +16,12 @@
 						"primary": true,
 						"target": "usd"
 					}
+				},
+				"SdfMetadata": {
+					"IECOREUSD_ATTRIBUTE": {
+						"type": "bool",
+						"appliesTo": "attributes"
+					}
 				}
 			},
 			"LibraryPath": "!IECOREUSD_RELATIVE_LIB_FOLDER!",
