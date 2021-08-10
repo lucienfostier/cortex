@@ -355,7 +355,7 @@ void UsdSceneCacheFileFormat::writeLocation(
 				{
 					try
 					{
-						outChild->writeAttribute( attributeName, inChild->readAttribute( attributeName, frame / fps ).get(), frame / fps );
+						outChild->writeAttribute( SceneCacheDataAlgo::fromPrimVarName( attributeName ), inChild->readAttribute( attributeName, frame / fps ).get(), frame / fps );
 					}
 					catch( ... )
 					{
