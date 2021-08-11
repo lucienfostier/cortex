@@ -3,8 +3,8 @@
 def Sphere "sphere"
 {
 	custom string customNotNamespaced = "red"
-	custom string primvars:customNamespaced:test = "green" (
-		IECORE_USD_CORTEX_ATTRIBUTE = true
+	custom string primvars:test = "green" (
+		IECOREUSD_ATTRIBUTE = true
 	)
 	string notNamespaced = "blue"
 	string namespaced:test = "purple"

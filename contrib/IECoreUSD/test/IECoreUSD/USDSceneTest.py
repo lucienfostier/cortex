@@ -2369,7 +2369,7 @@ class USDSceneTest( unittest.TestCase ) :
 
 		def assertExpectedAttributes( sphere ) :
 
-			self.assertEqual( sphere.attributeNames(), [ "customNamespaced:test" ] )
+			self.assertEqual( sphere.attributeNames(), [ "user:test" ] )
 
 			for name in [
 				"customNotNamespaced",
@@ -2381,8 +2381,8 @@ class USDSceneTest( unittest.TestCase ) :
 				self.assertFalse( sphere.hasAttribute( name ) )
 				self.assertIsNone( sphere.readAttribute( name, 0 ) )
 
-			self.assertTrue( sphere.hasAttribute( "customNamespaced:test" ) )
-			self.assertEqual( sphere.readAttribute( "customNamespaced:test", 0 ), IECore.StringData( "green" ) )
+			self.assertTrue( sphere.hasAttribute( "user:test" ) )
+			self.assertEqual( sphere.readAttribute( "user:test", 0 ), IECore.StringData( "green" ) )
 
 		assertExpectedAttributes( sphere )
 
