@@ -2387,6 +2387,36 @@ class USDSceneTest( unittest.TestCase ) :
 
 		assertExpectedAttributes( sphere )
 
+		a = root.child( "a" )
+		self.assertFalse( a.attributeNames() )
+
+		b = a.child( "b" )
+		self.assertEqual( b.attributeNames(), ["user:bar"] )
+		self.assertTrue( b.hasAttribute( "user:bar" ) )
+		self.assertEqual( b.readAttribute( "user:bar", 0 ), IECore.StringData( "black" ) )
+		self.assertFalse( b.hasAttribute( "user:foo" ) )
+		self.assertFalse( b.hasAttribute( "user:baz" ) )
+
+		# constant primvar non attribute
+		bObj = b.readObject( 0 )
+		self.assertTrue( bObj["baz"] )
+		self.assertEqual( bObj["baz"].data, IECore.StringData( "white" ) )
+
+		# check primvars from USD API
+		stage = pxr.Usd.Stage.Open(  os.path.dirname( __file__ ) + "/data/customAttribute.usda" )
+		aPrim = stage.GetPrimAtPath( "/a/b/c" )
+		primVarAPI = pxr.UsdGeom.PrimvarsAPI( aPrim )
+		expectedValue = {
+			"bar" : "black",
+			"foo" : "yellow",
+			"baz" : "white"
+		}
+		for primVarName in expectedValue.keys():
+			primVar = primVarAPI.FindPrimvarWithInheritance( "primvars:{}".format( primVarName ) )
+			self.assertTrue( primVar )
+			self.assertEqual( primVar.Get( 0 ), expectedValue[primVarName] )
+			self.assertEqual( bool( primVar.GetAttr().GetMetadata( "IECOREUSD_ATTRIBUTE" ) ), primVarName == "bar" )
+
 		# Check that we can round-trip the supported attributes.
 
 		fileName = os.path.join( self.temporaryDirectory(), "customAttribute.usda" )

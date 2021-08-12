@@ -12,4 +12,19 @@ def Sphere "sphere"
 	string notNamespaced = "blue"
 	string namespaced:test = "purple"
 	double radius = 10
+
+}
+def Xform "a"
+{
+	custom string primvars:foo = "yellow"
+	def Sphere "b"
+	{
+		custom string primvars:bar = "black"(
+			IECOREUSD_ATTRIBUTE = true
+		)
+		custom string primvars:baz = "white"
+		def Sphere "c"
+		{
+		}
+	}
 }
