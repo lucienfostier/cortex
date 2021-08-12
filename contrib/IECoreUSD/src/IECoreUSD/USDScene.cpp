@@ -164,7 +164,7 @@ bool isSceneChild( const pxr::UsdPrim &prim )
 
 bool isCortexAttribute( const pxr::UsdAttribute &attribute )
 {
-	if( attribute.GetName().GetString().find( SceneCacheDataAlgo::primVarPrefix() ) != std::string::npos )
+	if( boost::starts_with( attribute.GetName().GetString(), SceneCacheDataAlgo::primVarPrefix().string() ) )
 	{
 		if ( auto primVar = pxr::UsdGeomPrimvar( attribute ) )
 		{
