@@ -2377,6 +2377,7 @@ class USDSceneTest( unittest.TestCase ) :
 				"namespaced:test",
 				"nonexistent",
 				"radius",
+				"user:metaFalse",
 			] :
 				self.assertFalse( sphere.hasAttribute( name ) )
 				self.assertIsNone( sphere.readAttribute( name, 0 ) )

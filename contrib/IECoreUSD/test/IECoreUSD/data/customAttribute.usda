@@ -6,6 +6,9 @@ def Sphere "sphere"
 	custom string primvars:test = "green" (
 		IECOREUSD_ATTRIBUTE = true
 	)
+	custom string primvars:metaFalse = "green" (
+		IECOREUSD_ATTRIBUTE = false
+	)
 	string notNamespaced = "blue"
 	string namespaced:test = "purple"
 	double radius = 10
