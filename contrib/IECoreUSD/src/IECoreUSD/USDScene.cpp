@@ -171,10 +171,7 @@ bool isCortexAttribute( const pxr::UsdAttribute &attribute )
 			pxr::VtValue value;
 			if ( attribute.GetMetadata( SceneCacheDataAlgo::cortexAttributeMetadataToken(), &value ) )
 			{
-				if ( value.Get<bool>() )
-				{
-					return true;
-				}
+				return value.Get<bool>();
 			}
 		}
 	}
